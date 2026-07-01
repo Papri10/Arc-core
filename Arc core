@@ -1,0 +1,760 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>ARC Core - Decentralized Dashboard</title>
+    <style>
+        * {
+            box-sizing: border-box;
+            margin: 0;
+            padding: 0;
+            font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif;
+        }
+
+        body {
+            background-color: #0b0f19;
+            color: #e2e8f0;
+            display: block;
+            min-height: 100vh;
+        }
+
+        /* Introduction Modal Overlay */
+        .modal-overlay {
+            position: fixed;
+            top: 0;
+            left: 0;
+            width: 100%;
+            height: 100%;
+            background: rgba(5, 8, 16, 0.95);
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            z-index: 1000;
+            transition: opacity 0.3s ease;
+        }
+
+        .modal-box {
+            background: #131a2c;
+            border: 1px solid #1e293b;
+            padding: 35px;
+            border-radius: 12px;
+            max-width: 520px;
+            width: 90%;
+            text-align: center;
+            box-shadow: 0 10px 30px rgba(0,0,0,0.6);
+        }
+
+        .modal-box h2 {
+            color: #38bdf8;
+            margin-bottom: 15px;
+            font-size: 26px;
+            letter-spacing: 0.5px;
+        }
+
+        .modal-box p {
+            color: #94a3b8;
+            margin-bottom: 25px;
+            line-height: 1.6;
+            font-size: 15px;
+        }
+
+        .modal-btn {
+            background: linear-gradient(135deg, #38bdf8, #2563eb);
+            color: white;
+            border: none;
+            padding: 12px 35px;
+            border-radius: 8px;
+            font-weight: bold;
+            cursor: pointer;
+            transition: transform 0.2s, box-shadow 0.2s;
+        }
+
+        .modal-btn:hover {
+            transform: scale(1.03);
+            box-shadow: 0 0 15px rgba(56, 189, 248, 0.4);
+        }
+
+        /* Main Application Layout */
+        .app-container {
+            display: table;
+            width: 100%;
+            table-layout: fixed;
+            min-height: 100vh;
+        }
+
+        .sidebar-cell {
+            display: table-cell;
+            width: 280px;
+            background-color: #0f172a;
+            border-right: 1px solid #1e293b;
+            vertical-align: top;
+            padding: 25px 20px;
+        }
+
+        .main-cell {
+            display: table-cell;
+            vertical-align: top;
+            padding: 35px;
+        }
+
+        /* Sidebar Branding & Navigation */
+        .brand {
+            font-size: 24px;
+            font-weight: bold;
+            color: #38bdf8;
+            margin-bottom: 35px;
+            display: flex;
+            align-items: center;
+            gap: 12px;
+            letter-spacing: 1px;
+        }
+
+        .menu-list {
+            list-style: none;
+        }
+
+        .menu-item {
+            padding: 14px 15px;
+            border-radius: 8px;
+            color: #94a3b8;
+            cursor: pointer;
+            margin-bottom: 8px;
+            transition: all 0.2s;
+            font-weight: 500;
+            display: flex;
+            align-items: center;
+            gap: 10px;
+        }
+
+        .menu-item:hover, .menu-item.active {
+            background-color: #1e293b;
+            color: #38bdf8;
+        }
+
+        .sidebar-footer {
+            margin-top: 60px;
+            border-top: 1px solid #1e293b;
+            padding-top: 20px;
+            font-size: 13px;
+            color: #64748b;
+        }
+
+        .sidebar-footer p {
+            margin-bottom: 12px;
+            font-size: 14px;
+        }
+
+        .sidebar-footer strong {
+            color: #e2e8f0;
+        }
+
+        .social-links a {
+            color: #38bdf8;
+            text-decoration: none;
+            display: block;
+            margin-bottom: 10px;
+            transition: color 0.2s;
+        }
+
+        .social-links a:hover {
+            color: #7dd3fc;
+            text-decoration: underline;
+        }
+
+        /* Top Navigation Header */
+        .top-bar {
+            display: table;
+            width: 100%;
+            margin-bottom: 35px;
+        }
+
+        .page-title-area {
+            display: table-cell;
+            vertical-align: middle;
+        }
+
+        .page-title-area h1 {
+            font-size: 28px;
+            font-weight: 600;
+        }
+
+        .wallet-area {
+            display: table-cell;
+            text-align: right;
+            vertical-align: middle;
+        }
+
+        .wallet-btn {
+            background-color: #1e293b;
+            border: 1px solid #38bdf8;
+            color: #38bdf8;
+            padding: 11px 22px;
+            border-radius: 8px;
+            cursor: pointer;
+            font-weight: 600;
+            transition: all 0.2s;
+        }
+
+        .wallet-btn:hover {
+            background-color: rgba(56, 189, 248, 0.1);
+        }
+
+        /* Content Tab Sections */
+        .tab-content {
+            display: none;
+        }
+
+        .tab-content.active {
+            display: block;
+        }
+
+        /* Metric Widgets Grid */
+        .grid-3 {
+            display: table;
+            width: 100%;
+            table-layout: fixed;
+            border-collapse: separate;
+            border-spacing: 16px 0;
+            margin-left: -16px;
+            margin-bottom: 35px;
+        }
+
+        .card-cell {
+            display: table-cell;
+            background: #131a2c;
+            border: 1px solid #1e293b;
+            border-radius: 10px;
+            padding: 22px;
+            vertical-align: top;
+        }
+
+        .card-cell h3 {
+            color: #94a3b8;
+            font-size: 14px;
+            margin-bottom: 12px;
+            text-transform: uppercase;
+            letter-spacing: 0.5px;
+        }
+
+        .card-cell .value {
+            font-size: 26px;
+            font-weight: bold;
+            color: white;
+        }
+
+        /* Action Panels & Forms */
+        .form-box {
+            background: #131a2c;
+            border: 1px solid #1e293b;
+            border-radius: 12px;
+            padding: 30px;
+            max-width: 520px;
+            margin: 0 auto;
+            box-shadow: 0 4px 20px rgba(0,0,0,0.2);
+        }
+
+        .form-group {
+            margin-bottom: 22px;
+        }
+
+        .form-group label {
+            display: block;
+            margin-bottom: 8px;
+            color: #94a3b8;
+            font-size: 14px;
+        }
+
+        .form-group input, .form-group select {
+            width: 100%;
+            background: #0f172a;
+            border: 1px solid #1e293b;
+            padding: 13px;
+            border-radius: 8px;
+            color: white;
+            outline: none;
+            font-size: 15px;
+        }
+
+        .form-group input:focus, .form-group select:focus {
+            border-color: #38bdf8;
+        }
+
+        .search-container {
+            display: flex;
+            gap: 10px;
+            margin-bottom: 25px;
+        }
+
+        .search-container input {
+            flex: 1;
+            background: #131a2c;
+            border: 1px solid #1e293b;
+            padding: 12px;
+            border-radius: 8px;
+            color: white;
+            outline: none;
+        }
+
+        .search-container input:focus {
+            border-color: #38bdf8;
+        }
+
+        .action-btn {
+            width: 100%;
+            background: #38bdf8;
+            color: #0f172a;
+            border: none;
+            padding: 15px;
+            border-radius: 8px;
+            font-weight: bold;
+            cursor: pointer;
+            font-size: 16px;
+            transition: background 0.2s;
+        }
+
+        .action-btn:hover {
+            background: #7dd3fc;
+        }
+
+        /* Ledger Tables styling */
+        .data-table {
+            width: 100%;
+            border-collapse: collapse;
+            margin-top: 20px;
+            background: #131a2c;
+            border-radius: 10px;
+            overflow: hidden;
+            border: 1px solid #1e293b;
+        }
+
+        .data-table th, .data-table td {
+            padding: 16px;
+            text-align: left;
+            border-bottom: 1px solid #1e293b;
+        }
+
+        .data-table th {
+            background-color: #0f172a;
+            color: #94a3b8;
+            font-size: 14px;
+            text-transform: uppercase;
+        }
+
+        .status-badge {
+            padding: 5px 10px;
+            border-radius: 4px;
+            font-size: 12px;
+            font-weight: bold;
+        }
+
+        .status-success { background: rgba(34, 197, 94, 0.2); color: #4ade80; }
+        .status-pending { background: rgba(234, 179, 8, 0.2); color: #fde047; }
+
+        /* Custom Notification Toast */
+        .toast-notification {
+            position: fixed;
+            bottom: 25px;
+            right: 25px;
+            background: #22c55e;
+            color: white;
+            padding: 16px 28px;
+            border-radius: 8px;
+            font-weight: bold;
+            box-shadow: 0 5px 15px rgba(0,0,0,0.4);
+            display: none;
+            z-index: 1100;
+        }
+    </style>
+</head>
+<body>
+
+    <!-- Introduction Modal Component -->
+    <div class="modal-overlay" id="introModal">
+        <div class="modal-box">
+            <h2>Welcome to ARC Core</h2>
+            <p>Yeh ek highly optimized, advanced decentralized control network panel hai. Yahan aap flexible assets cross-chain management, LP deployment, live protocol searching, multi-chain structural bridges aur developer faucets directly single terminal dashboard se operate kar sakte hain.</p>
+            <button class="modal-btn" onclick="closeIntro()">Launch Dashboard</button>
+        </div>
+    </div>
+
+    <!-- Live System Alerts component -->
+    <div class="toast-notification" id="toast">Action successfully executed!</div>
+
+    <div class="app-container">
+        <!-- Sidebar Navigation -->
+        <div class="sidebar-cell">
+            <div class="brand">🌌 ARC Core</div>
+            <ul class="menu-list">
+                <li class="menu-item active" onclick="switchTab('landing')">🔍 Search & Overview</li>
+                <li class="menu-item" onclick="switchTab('lending')">💰 LP Pools & Lending</li>
+                <li class="menu-item" onclick="switchTab('swap')">🔄 Instant Swap</li>
+                <li class="menu-item" onclick="switchTab('bridge')">🌉 Secure Bridge</li>
+                <li class="menu-item" onclick="switchTab('faucet')">🚰 Testnet Faucet</li>
+                <li class="menu-item" onclick="switchTab('governance')">🏛 Core Governance</li>
+            </ul>
+
+            <div class="sidebar-footer">
+                <p>🛠 Build by: <strong>Papri</strong></p>
+                <div class="social-links">
+                    <a href="https://x.com/Papri0248" target="_blank">🐦 Twitter (@Papri0248)</a>
+                    <a href="#">💬 Discord: @papri0248_07315</a>
+                </div>
+            </div>
+        </div>
+
+        <!-- Main Core Panels Content Area -->
+        <div class="main-cell">
+            <div class="top-bar">
+                <div class="page-title-area">
+                    <h1 id="page-main-heading">Search & Overview</h1>
+                </div>
+                <div class="wallet-area">
+                    <button class="wallet-btn" id="walletBtn" onclick="toggleWallet()">Connect Wallet</button>
+                </div>
+            </div>
+
+            <!-- TAB 1: SEARCH & GENERAL OVERVIEW -->
+            <div id="landing" class="tab-content active">
+                <div class="search-container">
+                    <input type="text" id="poolSearch" placeholder="Search tokens, pools, or contract addresses (e.g., ETH, USDC, Arbitrum)..." oninput="filterTable()">
+                </div>
+
+                <div class="grid-3">
+                    <div class="card-cell">
+                        <h3>Total Value Locked (TVL)</h3>
+                        <div class="value" id="tvlValue">$3,842,910.00</div>
+                    </div>
+                    <div class="card-cell">
+                        <h3>Your Portfolio Balance</h3>
+                        <div class="value" id="walletBalance">$0.00</div>
+                    </div>
+                    <div class="card-cell">
+                        <h3>Total Operations</h3>
+                        <div class="value">24 Active</div>
+                    </div>
+                </div>
+
+                <h2 style="margin-top: 25px; margin-bottom: 15px;">Operational Pools Log</h2>
+                <table class="data-table">
+                    <thead>
+                        <tr>
+                            <th>Protocol Network</th>
+                            <th>Target Asset</th>
+                            <th>Allocation Size</th>
+                            <th>System Status</th>
+                        </tr>
+                    </thead>
+                    <tbody id="activityLog">
+                        <tr class="log-row">
+                            <td>Arbitrum Core Network</td>
+                            <td>Ethereum (ETH)</td>
+                            <td>4.20 ETH</td>
+                            <td><span class="status-badge status-success">Active</span></td>
+                        </tr>
+                        <tr class="log-row">
+                            <td>Polygon PoS System</td>
+                            <td>USD Coin (USDC)</td>
+                            <td>1,500 USDC</td>
+                            <td><span class="status-badge status-success">Active</span></td>
+                        </tr>
+                        <tr class="log-row">
+                            <td>Base Execution Layer</td>
+                            <td>Wrapped Bitcoin (WBTC)</td>
+                            <td>0.25 WBTC</td>
+                            <td><span class="status-badge status-success">Active</span></td>
+                        </tr>
+                    </tbody>
+                </table>
+            </div>
+
+            <!-- TAB 2: LP POSITIONING & LENDING -->
+            <div id="lending" class="tab-content">
+                <div class="form-box">
+                    <h2 style="margin-bottom: 20px; text-align: center;">Liquidity Supply & Lending Vault</h2>
+                    <div class="form-group">
+                        <label>Select Liquidity Asset Pool</label>
+                        <select id="lendAsset">
+                            <option value="ETH">Ethereum (ETH)</option>
+                            <option value="USDC">USD Coin (USDC)</option>
+                            <option value="WBTC">Wrapped Bitcoin (WBTC)</option>
+                        </select>
+                    </div>
+                    <div class="form-group">
+                        <label>Supply / Lending Volume Amount</label>
+                        <input type="number" id="lendAmount" placeholder="0.00">
+                    </div>
+                    <div class="form-group">
+                        <label>Calculated Variable APY</label>
+                        <input type="text" value="6.12% Net APY + ARC Governance Points" readonly style="color: #4ade80;">
+                    </div>
+                    <button class="action-btn" onclick="executeLend()">Execute Supply Action</button>
+                </div>
+            </div>
+
+            <!-- TAB 3: TOKEN SWAP PROTOCOL -->
+            <div id="swap" class="tab-content">
+                <div class="form-box">
+                    <h2 style="margin-bottom: 20px; text-align: center;">ARC Core Instant Router</h2>
+                    <div class="form-group">
+                        <label>You Pay</label>
+                        <select id="swapFrom">
+                            <option value="ETH">ETH</option>
+                            <option value="USDC">USDC</option>
+                        </select>
+                        <input type="number" id="swapFromAmount" placeholder="0.00" style="margin-top: 8px;">
+                    </div>
+                    <div style="text-align: center; margin: -10px 0 10px 0; color: #38bdf8; font-size: 20px;">⬇</div>
+                    <div class="form-group">
+                        <label>You Receive (Estimated)</label>
+                        <select id="swapTo">
+                            <option value="USDC">USDC</option>
+                            <option value="ETH">ETH</option>
+                        </select>
+                        <input type="number" id="swapToAmount" placeholder="0.00" readonly style="margin-top: 8px;">
+                    </div>
+                    <button class="action-btn" onclick="executeSwap()">Confirm Swap Order</button>
+                </div>
+            </div>
+
+            <!-- TAB 4: SECURE MULTI-CHAIN BRIDGE -->
+            <div id="bridge" class="tab-content">
+                <div class="form-box">
+                    <h2 style="margin-bottom: 20px; text-align: center;">Cross-Chain Bridge Gateway</h2>
+                    <div class="form-group">
+                        <label>Origin Network Source</label>
+                        <select id="srcChain">
+                            <option value="Ethereum">Ethereum Mainnet</option>
+                            <option value="Arbitrum">Arbitrum One</option>
+                            <option value="Optimism">Optimism Layer 2</option>
+                        </select>
+                    </div>
+                    <div class="form-group">
+                        <label>Target Settlement Destination</label>
+                        <select id="destChain">
+                            <option value="Polygon">Polygon PoS</option>
+                            <option value="Base">Base Mainnet</option>
+                            <option value="Arbitrum">Arbitrum One</option>
+                        </select>
+                    </div>
+                    <div class="form-group">
+                        <label>Transfer Assets Amount</label>
+                        <input type="number" id="bridgeAmount" placeholder="0.00">
+                    </div>
+                    <button class="action-btn" onclick="executeBridge()">Initiate Bridge Protocol</button>
+                </div>
+            </div>
+
+            <!-- TAB 5: DEV TESTNET FAUCET -->
+            <div id="faucet" class="tab-content">
+                <div class="form-box">
+                    <h2 style="margin-bottom: 20px; text-align: center;">Developer Sandbox Faucet</h2>
+                    <p style="color: #94a3b8; font-size: 14px; margin-bottom: 15px; text-align: center;">Acquire test environment gas assets instantly for execution validations.</p>
+                    <div class="form-group">
+                        <label>Select Desired Testnet Asset</label>
+                        <select id="faucetToken">
+                            <option value="0.2 Sepolia ETH">0.2 Sepolia ETH</option>
+                            <option value="250 Goerli USDC">250 Goerli USDC</option>
+                            <option value="0.1 Arbitrum Sepolia ETH">0.1 Arbitrum Sepolia ETH</option>
+                        </select>
+                    </div>
+                    <div class="form-group">
+                        <label>Target EVM Recipient Address</label>
+                        <input type="text" id="faucetAddress" placeholder="0x... or click Connect Wallet" value="">
+                    </div>
+                    <button class="action-btn" onclick="executeFaucet()">Claim Testnet Allocations</button>
+                </div>
+            </div>
+
+            <!-- TAB 6: CORE GOVERNANCE (Bonus Feature Added) -->
+            <div id="analytics" class="tab-content" id="governance">
+                <div class="grid-3">
+                    <div class="card-cell">
+                        <h3>Proposal Count</h3>
+                        <div class="value">48 Proposals</div>
+                    </div>
+                    <div class="card-cell">
+                        <h3>Voting Quorum</h3>
+                        <div class="value">74.2% Status</div>
+                    </div>
+                    <div class="card-cell">
+                        <h3>Gas Optimization</h3>
+                        <div class="value" style="color: #4ade80;">Maximized</div>
+                    </div>
+                </div>
+                <div class="form-box" style="max-width: 100%;">
+                    <h3>ARC Core Network Infrastructure Strategy</h3>
+                    <p style="color: #94a3b8; margin-top: 10px; line-height: 1.6;">ARC Core operates decentralized smart contracts layouts seamlessly. Users can test cross-chain mechanics, evaluate dynamic yield options, query gas matrix optimization and mock transfer execution payloads efficiently inside this UI simulation layer.</p>
+                </div>
+            </div>
+
+        </div>
+    </div>
+
+    <!-- Client-Side Runtime JavaScript Engines -->
+    <script>
+        let walletConnected = false;
+        let userBalance = 0.00;
+
+        function closeIntro() {
+            document.getElementById('introModal').style.opacity = 0;
+            setTimeout(() => {
+                document.getElementById('introModal').style.display = 'none';
+            }, 300);
+        }
+
+        function switchTab(tabId) {
+            const contents = document.querySelectorAll('.tab-content');
+            contents.forEach(content => content.classList.remove('active'));
+            
+            const menuItems = document.querySelectorAll('.menu-item');
+            menuItems.forEach(item => item.classList.remove('active'));
+
+            if(tabId === 'analytics') {
+                document.getElementById('analytics').classList.add('active');
+            } else {
+                document.getElementById(tabId).classList.add('active');
+            }
+            
+            event.currentTarget.classList.add('active');
+
+            const headingMap = {
+                'landing': 'Search & Network Overview',
+                'lending': 'LP Pools & Lending Protocols',
+                'swap': 'ARC Core Instant Swap Router',
+                'bridge': 'Multi-Chain Asset Bridge Protocol',
+                'faucet': 'Sandbox Testnet Developer Faucet',
+                'analytics': 'Core Network Analytics & Governance'
+            };
+            document.getElementById('page-main-heading').innerText = headingMap[tabId];
+        }
+
+        function toggleWallet() {
+            const btn = document.getElementById('walletBtn');
+            const bal = document.getElementById('walletBalance');
+            const faucetAddr = document.getElementById('faucetAddress');
+
+            if(!walletConnected) {
+                walletConnected = true;
+                btn.innerText = "0x7a81...b2c4";
+                btn.style.borderColor = "#22c55e";
+                btn.style.color = "#22c55e";
+                userBalance = 12.85;
+                bal.innerText = userBalance + " ETH";
+                if(faucetAddr) faucetAddr.value = "0x7a813F921bC256Ebe3901bCc82c49aB12349b2c4";
+                showToast("Wallet Successfully Synced to ARC Core!");
+            } else {
+                walletConnected = false;
+                btn.innerText = "Connect Wallet";
+                btn.style.borderColor = "#38bdf8";
+                btn.style.color = "#38bdf8";
+                userBalance = 0.00;
+                bal.innerText = "$0.00";
+                if(faucetAddr) faucetAddr.value = "";
+                showToast("Wallet Disconnected Safely.");
+            }
+        }
+
+        function showToast(message) {
+            const toast = document.getElementById('toast');
+            toast.innerText = message;
+            toast.style.display = 'block';
+            setTimeout(() => {
+                toast.style.display = 'none';
+            }, 3000);
+        }
+
+        // Live Real-Time Interactive Search Engine
+        function filterTable() {
+            const input = document.getElementById('poolSearch').value.toLowerCase();
+            const rows = document.querySelectorAll('.log-row');
+            
+            rows.forEach(row => {
+                const text = row.innerText.toLowerCase();
+                if(text.includes(input)) {
+                    row.style.display = "";
+                } else {
+                    row.style.display = "none";
+                }
+            });
+        }
+
+        // Dynamic Swap Router rate calculations
+        document.getElementById('swapFromAmount').addEventListener('input', function(e){
+            const val = parseFloat(e.target.value);
+            if(!isNaN(val)) {
+                if(document.getElementById('swapFrom').value === 'ETH') {
+                    document.getElementById('swapToAmount').value = (val * 3150).toFixed(2);
+                } else {
+                    document.getElementById('swapToAmount').value = (val / 3150).toFixed(5);
+                }
+            } else {
+                document.getElementById('swapToAmount').value = "";
+            }
+        });
+
+        function executeLend() {
+            const amt = document.getElementById('lendAmount').value;
+            const asset = document.getElementById('lendAsset').value;
+            if(!amt || amt <= 0) { alert("Please input a valid configuration amount"); return; }
+            
+            showToast(`Deposited ${amt} ${asset} into Liquidity Vault!`);
+            addActivityLog("Lending Framework", `${asset} Core Yield Pool`, `${amt} ${asset}`);
+            document.getElementById('lendAmount').value = "";
+        }
+
+        function executeSwap() {
+            const amt = document.getElementById('swapFromAmount').value;
+            const from = document.getElementById('swapFrom').value;
+            const to = document.getElementById('swapTo').value;
+            const toAmt = document.getElementById('swapToAmount').value;
+            if(!amt || amt <= 0) { alert("Please verify your input swap values"); return; }
+
+            showToast(`Router order processed: ${amt} ${from} converted to ${toAmt} ${to}!`);
+            addActivityLog("Network Swap Execution", `ARC Router v2`, `${amt} ${from} ➔ ${to}`);
+            document.getElementById('swapFromAmount').value = "";
+            document.getElementById('swapToAmount').value = "";
+        }
+
+        function executeBridge() {
+            const amt = document.getElementById('bridgeAmount').value;
+            const src = document.getElementById('srcChain').value;
+            const dest = document.getElementById('destChain').value;
+            if(!amt || amt <= 0) { alert("Invalid numerical value assigned for cross bridge"); return; }
+
+            showToast(`Asset payload locked on ${src}. Dispatching safely to ${dest}!`);
+            addActivityLog("Cross Bridge Relay", `${src} ➔ ${dest}`, `${amt} Base Units`);
+            document.getElementById('bridgeAmount').value = "";
+        }
+
+        function executeFaucet() {
+            const token = document.getElementById('faucetToken').value;
+            const addr = document.getElementById('faucetAddress').value;
+            if(!addr) { alert("An active EVM receiving destination address is required"); return; }
+
+            showToast(`Faucet dispatch request confirmed for ${token}!`);
+            addActivityLog("Faucet Disbursement", "Testnet Block Contract", token);
+        }
+
+        function addActivityLog(network, assetName, allocationSize) {
+            const tbody = document.getElementById('activityLog');
+            const row = document.createElement('tr');
+            row.className = "log-row";
+            row.innerHTML = `
+                <td>${network}</td>
+                <td>${assetName}</td>
+                <td>${allocationSize}</td>
+                <td><span class="status-badge status-pending">Pending</span></td>
+            `;
+            tbody.insertBefore(row, tbody.firstChild);
+
+            setTimeout(() => {
+                row.querySelector('.status-badge').className = "status-badge status-success";
+                row.querySelector('.status-badge').innerText = "Active";
+                let tvl = document.getElementById('tvlValue');
+                tvl.innerText = "$3,845,120.00";
+            }, 3500);
+        }
+    </script>
+</body>
+</html>
